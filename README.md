@@ -130,9 +130,14 @@ bu sayede her yerde saniyeler içinde koşuyor.
 | `CHUNK_SIZE`     | 900        | Küçült → daha isabetli retrieval, daha az bağlam        |
 | `CHUNK_OVERLAP`  | 150        | Sınırda kalan cümlelerin kaybolmasını önler             |
 | `TOP_K`          | 3          | Artır → daha çok bağlam, daha yavaş, daha çok gürültü   |
-| `MIN_SCORE`      | 0.35       | Artır → daha çok "bilmiyorum", daha az halüsinasyon     |
+| `MIN_SCORE`      | 0.35       | Artır → daha çok "bilmiyorum". Bedelsiz değil, "Bulgular" bölümüne bak |
 | `TEMPERATURE`    | 0.2        | Artır → daha çeşitli ama belgeden sapan cevaplar        |
 | `USE_QUERY_PREFIX` | True     | Kapat → sorgu/belge asimetrisi kaybolur, skorlar düşer  |
+
+> `MIN_SCORE` bu kurulumun tek gerçek koruma mekanizmasıdır; sistem prompt'undaki
+> reddetme talimatı ölçümde hiçbir vakada devreye girmemiştir. Eşiği yükseltmek
+> halüsinasyonu azaltır ama yanlış reddetmeyi orantısız artırır — ayrıntı ve
+> sayılar için "Bulgular" bölümüne bakın.
 
 ## Ölçüm yöntemi
 
@@ -362,8 +367,8 @@ koşumda böyle yakalandı.
 
 Proje aşağıdaki resmî kaynaklar izlenerek geliştirilmiştir:
 
-- Microsoft Learn — [What is Foundry Local?](https://learn.microsoft.com/azure/ai-foundry/foundry-local/what-is-foundry-local)
-- Microsoft Learn — [Get started with Foundry Local](https://learn.microsoft.com/azure/ai-foundry/foundry-local/get-started)
+- Microsoft Learn — [What is Foundry Local?](https://learn.microsoft.com/azure/foundry-local/what-is-foundry-local)
+- Microsoft Learn — [Get started with Foundry Local](https://learn.microsoft.com/azure/foundry-local/get-started)
 - Microsoft Learn — [Tutorial: Build a RAG application](https://learn.microsoft.com/azure/foundry-local/tutorials/tutorial-build-rag-app)
 - Microsoft Tech Community — [Building Your First Local RAG Application with Foundry Local](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/building-your-first-local-rag-application-with-foundry-local/4501968) (topluluk içeriği)
 - SQLite — [About SQLite](https://sqlite.org/about.html)
