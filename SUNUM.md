@@ -65,15 +65,25 @@ Gösterilecek: hiçbir chunk eşiği geçmiyor, model **hiç çağrılmıyor**, 
 yarım saniyede dönüyor. Söylenecek cümle: "Burada modeli engelleyen şey prompt
 değil, eşik. Model bu soruyu hiç görmedi."
 
-**Adım 3 — near-miss soru.** Asıl gösterilecek olan bu.
+**Adım 3 — near-miss soru. Sistemin sınırını burada gösteriyoruz.**
 
 ```
 FAISS indeksi nasıl kurulur, adımları nelerdir?
 ```
 
-Belgelerde FAISS adı geçiyor ama kurulum adımları yok. Eşiğin gerçek ayırt
-etme gücü burada görülür — konuya yakın ama cevabı olmayan soruyu ayırt
-edebiliyor mu?
+Belgelerde FAISS adı geçiyor ama kurulum adımları yok. Sistem bu soruyu
+**reddetmiyor**: skor eşiği geçiyor ve model, projenin kendi brute-force
+yaklaşımını FAISS kurulumu diye sunuyor.
+
+Bunu saklamayın, ölçümün merkezine koyun. Söylenecek cümle: "İlk test paketimizde
+reddetme oranı %100'dü çünkü kapsam dışı sorularımız korpustan çok uzaktı. Yakın
+sorular ekleyince oran 3/12'ye düştü. Buradaki asıl bulgu şu: eşiği geçen
+soruların hiçbirinde sistem prompt'u devreye girmedi, yani iki katmanlı koruma
+tasarımı pratikte tek katman olarak çalışıyor."
+
+Ardından çözümü söyleyin: üretimden önce modele "bu pasajlar bu soruyu cevaplıyor
+mu?" diye sormak. Ek bir model çağrısı, iki kat gecikme — ölçüm bunun gerekli
+olduğunu gösteriyor.
 
 **Adım 4 — kenar durum.**
 
@@ -115,6 +125,11 @@ aralığındaki fark.
   ancak ablasyon yakalar.
 
 ## Muhtemel sorular
+
+**"Reddetme oranınız neden bu kadar düşük?"**
+Çünkü test setimiz zor. İlk sürümde 4 kapsam dışı soru vardı ve hepsi korpustan
+uzaktı, oran %100'dü. Near-miss sorular ekleyince gerçek performans ortaya çıktı.
+Düşük sayı sistemin kötüleştiğini değil, ölçümün dürüstleştiğini gösteriyor.
 
 **"Neden hazır bir vektör veritabanı kullanmadınız?"**
 Rehber hazır RAG kütüphanelerini yasaklıyor. Ayrıca 49 chunk'ta brute-force

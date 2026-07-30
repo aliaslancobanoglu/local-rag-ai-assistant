@@ -159,7 +159,7 @@ genel soru, sınırı aşan uzunlukta girdi. Beklenen davranış çökmeden redd
 
 ### Korpus bileşimi
 
-`data/` klasörü 16 belge / 49 chunk içerir ve üç gruba ayrılır:
+`data/` klasörü 16 belge / 49 chunk içerir ve dört gruba ayrılır:
 
 | Grup | Belge | Amaç |
 | --- | --- | --- |
@@ -281,6 +281,44 @@ sayısı 0. Koşum 49 chunk'lık korpus ve `MIN_SCORE = 0.35` ile alınmıştır
 
 Ayrıntılı vaka listesi `reports/eval_prefix-on.md` dosyasındadır.
 
+### Bulgular
+
+**Reddetme, bu kurulumun en zayıf noktası.** Doğru reddetme 3/12 çıktı. İlk
+sürümdeki test paketi 4 kapsam dışı soru içeriyordu ve hepsi korpustan çok uzaktı;
+o pakette oran %100'dü. Near-miss soruları (belgelerde geçen bir kavrama yakın ama
+cevabı belgelerde olmayan sorular) eklenince oran çöktü. İlk ölçüm sistemin
+kalitesini değil test setinin kolaylığını ölçüyormuş.
+
+**İkinci koruma katmanı çalışmıyor.** Mimari iki katman öngörüyordu: skor eşiği ve
+sistem prompt'undaki "bağlamda yoksa reddet" talimatı. Ölçüm gösteriyor ki eşiği
+geçen 9 sorunun tamamında model yine de cevap üretti — sistem prompt'u tek bir
+vakayı bile durduramadı. `phi-3.5-mini` bu talimatı Türkçe bağlamda uygulamıyor.
+Dolayısıyla pratikte tek katman vardır: eşik.
+
+**Bazı near-miss sorular eşikle ayrılamaz.** `Kedilerin kuantum dolanıklığıyla
+ilişkisi nedir?` sorusu 0,709 skor aldı — birçok gerçek cevaplanabilir sorudan yüksek.
+Korpusta süperpozisyon belgesi var ve soru sözcüksel olarak ona çok yakın. Kosinüs
+benzerliği "konu aynı" ile "cevap burada" arasındaki farkı göremez. Bu, eşik tabanlı
+reddetmenin mimari sınırıdır, ayar hatası değildir.
+
+**Eşik seçimi ücretsiz kazanç sunmuyor.** Eşik taraması, doğru reddetmeyi anlamlı
+şekilde artıran her değerin yanlış reddetmeyi de belirgin şekilde artırdığını
+gösteriyor; ayrım aralığı 0,129 olduğu için iki dağılım yeterince ayrışmıyor.
+Varsayılan 0.35 korunmuştur çünkü hiçbir eşik değeri iki metriği aynı anda kabul
+edilebilir seviyede tutmuyor. Tercih bilinçlidir: bu kurulum yanlış reddetmeyi
+düşük tutup halüsinasyon riskini kabul ediyor.
+
+**Beklenmedik bulgu: atıf uyumu retrieval kalitesiyle ters yönde hareket ediyor.**
+Sorgu öneki kapalıyken atıf uyumu 38/44 (%86) iken açıkken 33/43'e (%77) düşüyor.
+Daha alakalı bağlam gelmesi, modelin biçim talimatına uyumunu artırmıyor. Bu,
+`phi-3.5-mini`'nin Türkçe zayıflığıyla tutarlı.
+
+**Ne yapılmalıydı?** Eşik tek başına yetmiyorsa doğru çözüm ikinci bir doğrulama
+adımıdır: üretimden önce modele "bu pasajlar bu soruyu cevaplıyor mu? sadece
+EVET/HAYIR" diye sorup HAYIR gelirse reddetmek. Bu ek bir model çağrısı demek,
+gecikmeyi iki katına çıkarır. Bu programın kapsamı dışındadır ama ölçüm bu adımın
+gerekli olduğunu gösteriyor.
+
 ### Gecikme hakkında not
 
 Program planı yanıt süresi için ~1–3 saniyelik bir beklenti koyuyor. Bu
@@ -326,7 +364,7 @@ Proje aşağıdaki resmî kaynaklar izlenerek geliştirilmiştir:
 
 - Microsoft Learn — [What is Foundry Local?](https://learn.microsoft.com/azure/ai-foundry/foundry-local/what-is-foundry-local)
 - Microsoft Learn — [Get started with Foundry Local](https://learn.microsoft.com/azure/ai-foundry/foundry-local/get-started)
-- Microsoft Learn — [Tutorial: Build a RAG application with Foundry Local](https://learn.microsoft.com/azure/ai-foundry/foundry-local/tutorials/chat-application-with-open-web-ui)
+- Microsoft Learn — [Tutorial: Build a RAG application](https://learn.microsoft.com/azure/foundry-local/tutorials/tutorial-build-rag-app)
 - Microsoft Tech Community — [Building Your First Local RAG Application with Foundry Local](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/building-your-first-local-rag-application-with-foundry-local/4501968) (topluluk içeriği)
 - SQLite — [About SQLite](https://sqlite.org/about.html)
 
@@ -346,3 +384,8 @@ float32 BLOB depolama ile genişletilmiştir.
 - Değerlendirme anahtar kelime eşleşmesine dayanır; anlamca doğru ama farklı
   kelimelerle yazılmış bir cevap MISS sayılabilir. Anlamsal değerlendirme için
   ikinci bir model gerekir, bu programın kapsamı dışındadır.
+- Reddetme mekanizması pratikte tek katmanlıdır: sistem prompt'undaki reddetme
+  talimatı `phi-3.5-mini` tarafından Türkçe bağlamda uygulanmamaktadır. Koruma
+  yalnızca `MIN_SCORE` eşiğinden gelir.
+- Sözcüksel olarak korpusa yakın ama cevabı korpusta olmayan sorular kosinüs
+  benzerliğiyle ayrılamaz. Bu tür sorular için ikinci bir doğrulama adımı gerekir.
